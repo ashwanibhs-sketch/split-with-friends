@@ -9,3 +9,4 @@ The app is ready only if all of these pass. Amounts are in rupees.
 5. **Fixing a mistake.** When I change an expense from 1000 to 2000, I should see the total and payments update. When I delete it and confirm, I should see a total of ₹0.
 6. **Wrong amount.** When I enter 10.50 as an amount, I should see a message asking for whole rupees, and nothing should be saved.
 7. **Coming back later.** When I close the browser and open the app again, I should see my trips and their expenses as I left them.
+8. **Another phone.** When I open a trip's link in a different browser, I should see the same trip, and what I add there should show in the first browser after reopening it.

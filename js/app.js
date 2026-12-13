@@ -2,6 +2,9 @@
 (function () {
   var app = document.getElementById('app');
   var showAll = false;
+  var turn = 0;
+  var shown = null;
+  var LIVE = 'https://split-with-friends-henna.vercel.app/';
 
   // Builds a piece of the page. Typed names are always shown as plain text.
   function el(tag, props) {
@@ -26,16 +29,21 @@
   function form(props, onSubmit) {
     var error = el('p', { className: 'error', role: 'alert' });
     var node = el('form', props);
-    node.addEventListener('submit', function (event) {
+    var busy = false;
+    node.addEventListener('submit', async function (event) {
       event.preventDefault();
+      if (busy) return;
+      busy = true;
       error.textContent = '';
+      var button = event.submitter || node.querySelector('button');
+      button.disabled = true;
       try {
-        onSubmit();
+        await onSubmit();
       } catch (problem) {
-        error.textContent = problem.name === 'QuotaExceededError'
-          ? 'Could not save: this browser is out of space.'
-          : problem.message;
+        error.textContent = problem.message;
       }
+      button.disabled = false;
+      busy = false;
     });
     Array.prototype.slice.call(arguments, 2).forEach(function (child) { node.append(child); });
     return { node: node, error: error };
@@ -46,10 +54,10 @@
   // ---------- Start screen ----------
   function startScreen() {
     var name = el('input', { maxLength: 40, placeholder: 'Goa with the gang', autocomplete: 'off' });
-    var create = form({}, function () {
+    var create = form({}, async function () {
       var value = name.value.trim();
       if (!value) throw new Error('Give your trip a name.');
-      go('/trip/' + Store.createTrip(value));
+      go('/trip/' + await Store.createTrip(value));
     },
       el('label', { className: 'field' }, 'Trip name', name),
       el('button', { className: 'primary' }, 'Create trip'));
@@ -77,12 +85,14 @@
     var count = trip.friends.length;
 
     var friendName = el('input', { maxLength: 30, placeholder: 'Friend’s name', autocomplete: 'off', 'aria-label': 'Friend’s name' });
-    var addFriend = form({ className: 'inline' }, function () {
+    var addFriend = form({ className: 'inline' }, async function () {
       var value = friendName.value.trim();
       if (!value) throw new Error('Type a name first.');
-      Store.addFriend(trip.id, value);
-      render();
-      document.querySelector('.inline input').focus();
+      await Store.addFriend(trip.id, value);
+      friendName.value = '';
+      await render();
+      var next = document.querySelector('.inline input');
+      if (next) next.focus();
     }, friendName, el('button', { className: 'secondary' }, 'Add friend'));
 
     var balanceRows = trip.friends.map(function (f) {
@@ -98,11 +108,21 @@
     var visible = showAll ? newestFirst : newestFirst.slice(0, 3);
 
     var copy = el('button', { type: 'button', className: 'text-button back', onclick: function () {
-      var link = location.href;
+      var base = location.protocol === 'file:' ? LIVE : location.origin + location.pathname;
+      var link = base + '#/trip/' + trip.id;
       var fallback = function () { window.prompt('Copy this link:', link); };
       if (!navigator.clipboard) return fallback();
       navigator.clipboard.writeText(link).then(function () { copy.textContent = 'Link copied'; }, fallback);
     } }, 'Copy trip link');
+
+    // A refresh must not wipe a name that is half typed.
+    var typed = document.querySelector('.inline input');
+    var keepFocus = false;
+    friendName.setAttribute('data-trip', trip.id);
+    if (typed && typed.getAttribute('data-trip') === trip.id) {
+      friendName.value = typed.value;
+      keepFocus = typed === document.activeElement;
+    }
 
     show(
       el('a', { className: 'back', href: '#/' }, '‹ All trips'),
@@ -140,7 +160,7 @@
       ) : el('p', { className: 'soft' }, 'No expenses yet.'),
 
       copy,
-      el('p', { className: 'soft' }, 'For now, your trips are saved in this browser only, so the link won’t open them on another phone.'),
+      el('p', { className: 'soft' }, 'Anyone with this link can see and change this trip. Reopen it to see what others added.'),
 
       el('div', { className: 'bottom' },
         el('button', { type: 'button', className: 'primary', onclick: function () {
@@ -152,6 +172,7 @@
           go('/trip/' + trip.id + '/add');
         } }, 'Add expense'))
     );
+    if (keepFocus) friendName.focus();
   }
 
   // ---------- Add or change an expense ----------
@@ -168,7 +189,7 @@
       return el('input', { type: 'checkbox', value: f.id, checked: expense ? expense.splitBetween.indexOf(f.id) >= 0 : true });
     });
 
-    var save = form({}, function () {
+    var save = form({}, async function () {
       var what = title.value.trim();
       var rupees = Money.parse(amount.value);
       var split = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
@@ -176,7 +197,7 @@
       if (rupees === null) throw new Error('Enter the amount in whole rupees, like 1200.');
       if (!paidBy.value) throw new Error('Choose who paid.');
       if (!split.length) throw new Error('Tick at least one person to split between.');
-      Store.saveExpense(trip.id, { id: expense && expense.id, title: what, amount: rupees, paidBy: paidBy.value, splitBetween: split });
+      await Store.saveExpense(trip.id, { id: expense && expense.id, title: what, amount: rupees, paidBy: paidBy.value, splitBetween: split });
       go(home);
     },
       el('label', { className: 'field' }, 'What was it for?', title),
@@ -191,25 +212,52 @@
       el('a', { className: 'back', href: '#' + home }, '‹ Back'),
       el('h1', {}, expense ? 'Change expense' : 'Add expense'),
       save.node,
-      expense ? el('button', { type: 'button', className: 'text-button rust', onclick: function () {
+      expense ? el('button', { type: 'button', className: 'text-button rust', onclick: async function (event) {
         if (!window.confirm('Are you sure you want to delete "' + expense.title + '"?')) return;
-        Store.deleteExpense(trip.id, expense.id);
-        go(home);
+        var button = event.currentTarget;
+        button.disabled = true;
+        try {
+          await Store.deleteExpense(trip.id, expense.id);
+          go(home);
+        } catch (problem) {
+          save.error.textContent = problem.message;
+          button.disabled = false;
+        }
       } }, 'Delete expense') : null,
       el('div', { className: 'bottom' })
     );
   }
 
   // ---------- Which screen ----------
-  function render() {
+  async function render() {
+    var mine = ++turn;
     var parts = location.hash.replace(/^#\/?/, '').split('/');
-    if (parts[0] !== 'trip') return startScreen();
+    if (parts[0] !== 'trip') {
+      shown = location.hash;
+      return startScreen();
+    }
 
-    var trip = Store.trip(parts[1]);
+    // Say "Loading" on a new screen; a refresh keeps the old one until ready.
+    if (shown !== location.hash) show(el('p', { className: 'soft', 'data-loading': 'yes' }, 'Loading…'));
+    var trip;
+    try {
+      trip = await Store.trip(parts[1] || '');
+    } catch (problem) {
+      if (mine !== turn) return;
+      shown = null;
+      return show(
+        el('a', { className: 'back', href: '#/' }, '‹ All trips'),
+        el('p', { className: 'error', role: 'alert' }, problem.message),
+        el('button', { type: 'button', className: 'primary', onclick: render }, 'Try again'));
+    }
+    // Ignore the answer if the screen has changed while waiting.
+    if (mine !== turn) return;
+    shown = location.hash;
+
     if (!trip) {
       return show(
         el('h1', {}, 'Trip not found'),
-        el('p', {}, 'This trip isn’t saved in this browser. For now, a link only works where the trip was created.'),
+        el('p', {}, 'Check that you have the whole link.'),
         el('a', { href: '#/' }, 'Create a new trip'));
     }
     if (parts[2] === 'add' && trip.friends.length) return expenseScreen(trip, null);
@@ -221,12 +269,13 @@
   }
 
   window.addEventListener('hashchange', function () {
-    if (location.hash.split('/').length <= 3) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     render();
   });
-  // Another tab saved something: refresh, unless a form is being filled in.
-  window.addEventListener('storage', function () {
-    if (!/\/(add|edit)/.test(location.hash)) render();
+  // Coming back to the app: fetch what others added, unless something is being typed.
+  document.addEventListener('visibilitychange', function () {
+    var typing = document.querySelector('.inline input');
+    if (document.visibilityState === 'visible' && !/\/(add|edit)/.test(location.hash) && !(typing && typing.value)) render();
   });
   render();
 })();

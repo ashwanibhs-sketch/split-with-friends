@@ -3,12 +3,14 @@
 Split group trip expenses: add friends and what each paid, see balances and who pays whom.
 
 ## Open it
-Double-click index.html. Nothing to install.
+Live: https://split-with-friends-henna.vercel.app
 
-## Good to know (Version 1)
-- Trips are saved in this browser only. A trip link does not work on another phone yet.
-- Clearing browser data erases your trips.
+Or double-click index.html. Nothing to install; it needs internet.
+
+## Good to know
+- Trips are saved online. Anyone with a trip link can see and change that trip, so it is not private.
+- Reopen or refresh to see what others added.
 - Amounts are whole rupees.
 
 ## Folders
-css/ (looks), js/ (how it works), docs/ (PRD), design/ (design), tests/ (checks: open tests/tests.html).
+css/ (looks), js/ (how it works), docs/ (PRD, online store setup), design/ (design), tests/ (checks: open tests/tests.html).

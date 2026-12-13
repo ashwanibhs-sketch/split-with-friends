@@ -1,79 +1,85 @@
-// Saving and loading. Version 1 keeps everything in this browser.
-// The online step replaces this file; the rest of the app stays.
+// Saving and loading. Trips live online, in Supabase.
 var Store = (function () {
-  var KEY = 'split-with-friends';
+  // Both values are meant to be public: see CLAUDE.md. Never put a secret key here.
+  var URL_BASE = 'https://wolqxjxuclyvnbnytldw.supabase.co';
+  var PUBLIC_KEY = 'sb_publishable_2kTrdDtF5_-_AdyH_8hFlw_-r2HQzra';
+  // This browser remembers which trips it has opened, for the "Your trips" list.
+  var SEEN = 'split-with-friends-online';
+  var CODE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var OFFLINE = 'Could not reach the server. Check your internet and try again.';
 
-  function newId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  }
-
-  function read() {
-    var text = localStorage.getItem(KEY);
-    if (!text) return { trips: {} };
+  // Makes one of the fixed requests the database allows.
+  async function ask(request, values) {
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, 15000);
+    var response, body;
     try {
-      var data = JSON.parse(text);
-      if (data && data.trips) return data;
-    } catch (e) { /* handled below */ }
-    // Unreadable data: keep a copy before anything can overwrite it.
-    localStorage.setItem(KEY + '-damaged-copy', text);
-    return { trips: {} };
+      response = await fetch(URL_BASE + '/rest/v1/rpc/' + request, {
+        method: 'POST',
+        headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+        signal: stop.signal
+      });
+      var text = await response.text();
+      body = text ? JSON.parse(text) : null;
+    } catch (problem) {
+      throw new Error(OFFLINE);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!response.ok) {
+      // P0001 marks a message written for people to read.
+      throw new Error(body && body.code === 'P0001' ? body.message : 'Something went wrong. Please try again.');
+    }
+    return body;
   }
 
-  function write(data) {
-    localStorage.setItem(KEY, JSON.stringify(data));
+  function seen() {
+    try {
+      var list = JSON.parse(localStorage.getItem(SEEN));
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
   }
 
-  // Reads the latest saved copy, changes one trip, saves it.
-  function change(tripId, edit) {
-    var data = read();
-    var trip = data.trips[tripId];
-    if (!trip) throw new Error('This trip no longer exists.');
-    edit(trip);
-    write(data);
+  function remember(id, name) {
+    var list = seen().filter(function (t) { return t.id !== id; });
+    list.unshift({ id: id, name: name });
+    // Only a convenience list, so a full or blocked browser store is not an error.
+    try { localStorage.setItem(SEEN, JSON.stringify(list)); } catch (e) {}
   }
 
   return {
-    trips: function () {
-      var trips = read().trips;
-      return Object.keys(trips).map(function (id) { return trips[id]; }).reverse();
+    trips: seen,
+    // Gives null when there is no trip with this code.
+    trip: async function (id) {
+      if (!CODE.test(id)) return null;
+      var trip = await ask('get_trip', { p_code: id });
+      if (trip) remember(trip.id, trip.name);
+      return trip;
     },
-    trip: function (id) {
-      var trips = read().trips;
-      return Object.prototype.hasOwnProperty.call(trips, id) ? trips[id] : null;
-    },
-    createTrip: function (name) {
-      var data = read();
-      var id = newId();
-      data.trips[id] = { id: id, name: name, friends: [], expenses: [] };
-      write(data);
+    createTrip: async function (name) {
+      var id = await ask('create_trip', { p_name: name });
+      remember(id, name);
       return id;
     },
     addFriend: function (tripId, name) {
-      change(tripId, function (trip) {
-        var taken = trip.friends.some(function (f) {
-          return f.name.toLowerCase() === name.toLowerCase();
-        });
-        if (taken) throw new Error(name + ' is already on this trip.');
-        trip.friends.push({ id: newId(), name: name });
-      });
+      return ask('add_friend', { p_code: tripId, p_name: name });
     },
     // With an id it updates that expense, without one it adds a new one.
     saveExpense: function (tripId, expense) {
-      change(tripId, function (trip) {
-        if (!expense.id) {
-          expense.id = newId();
-          trip.expenses.push(expense);
-          return;
-        }
-        var i = trip.expenses.findIndex(function (e) { return e.id === expense.id; });
-        if (i < 0) throw new Error('This expense was already deleted.');
-        trip.expenses[i] = expense;
+      return ask('save_expense', {
+        p_code: tripId,
+        p_expense_id: expense.id || null,
+        p_title: expense.title,
+        p_amount: expense.amount,
+        p_paid_by: expense.paidBy,
+        p_split: expense.splitBetween
       });
     },
     deleteExpense: function (tripId, expenseId) {
-      change(tripId, function (trip) {
-        trip.expenses = trip.expenses.filter(function (e) { return e.id !== expenseId; });
-      });
+      return ask('delete_expense', { p_code: tripId, p_expense_id: expenseId });
     }
   };
 })();

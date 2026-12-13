@@ -23,7 +23,7 @@ Groups of friends or family in India, about 3 to 15 people, on a short trip, mos
 4. **Checking:** Anyone can see each person's balance and the expenses behind it.
 5. **End of trip:** The group follows the "who pays whom" list and pays each other outside the app (UPI or cash).
 
-*In Version 1, steps 1 to 4 work on one phone or computer only. The shared link starts working for everyone in the online step.*
+*Version 2 (online) is built: the shared link works on every phone.*
 
 ## Key pain points
 - Expenses get forgotten if they are not noted right away.
@@ -58,7 +58,7 @@ MVP means the smallest version worth using.
 | Feature | What should happen |
 |---|---|
 | Create a trip | Enter a trip name, get a link for that trip |
-| Share the link | One tap to copy it (useful to others from Version 2) |
+| Share the link | One tap to copy it (works on any phone) |
 | Add friends | Add by name; two friends cannot have the same name |
 | Add an expense | What for, who paid, amount in ₹, split between whom (everyone ticked by default) |
 | Equal split | Divided equally among those ticked; whole rupees only, with leftover rupees given one each so totals add up (₹100 among 3 is ₹34, ₹33, ₹33) |
@@ -79,6 +79,6 @@ MVP means the smallest version worth using.
 - One person can pay for others without being in the split.
 - Each expense has exactly one payer.
 - Everyone with the link is trusted: they can add, change or delete anything. Anyone the link is forwarded to can too.
-- In Version 1, clearing browser data erases the trips.
-- Version 2 needs internet; offline use is not planned.
+- Clearing browser data removes the "Your trips" list, not the trips; keep the link.
+- The app needs internet; offline use is not planned.
 - Friends settle the money themselves; the app only does the sums.
