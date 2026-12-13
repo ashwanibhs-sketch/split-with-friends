@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Split with friends: checks on the sums</title>
+</head>
+<body>
+  <h1>Checks on the sums</h1>
+  <p>Open this file in a browser. Each line should say PASS.</p>
+  <pre id="out"></pre>
+  <script src="../js/money.js"></script>
+  <script>
+    var lines = [], failed = 0;
+    function check(name, actual, expected) {
+      var ok = JSON.stringify(actual) === JSON.stringify(expected);
+      if (!ok) failed++;
+      lines.push((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : ' got ' + JSON.stringify(actual)));
+    }
+    function friends(names) { return names.split('').map(function (n) { return { id: n }; }); }
+    function spend(amount, paidBy, split) { return { amount: amount, paidBy: paidBy, splitBetween: split.split('') }; }
+
+    check('100 split 3 ways is 34, 33, 33', Money.shares(100, ['a', 'b', 'c']), { a: 34, b: 33, c: 33 });
+    check('2 rupees split 3 ways', Money.shares(2, ['a', 'b', 'c']), { a: 1, b: 1, c: 0 });
+    check('amount with commas is read', Money.parse('1,200'), 1200);
+    check('paise are refused', Money.parse('10.50'), null);
+    check('zero is refused', Money.parse('0'), null);
+    check('minus is refused', Money.parse('-5'), null);
+    check('words are refused', Money.parse('abc'), null);
+    check('Indian style commas', Money.format(123456), '₹1,23,456');
+
+    // The sample trip from the designs: P=Priya, A=Arjun, M=Meera, K=Kabir
+    var trip = Money.balances(friends('PAMK'), [
+      spend(18000, 'P', 'PAMK'), spend(2400, 'A', 'PAMK'), spend(3200, 'M', 'PAMK'),
+      spend(1200, 'K', 'PAMK'), spend(7500, 'P', 'PAK')
+    ]);
+    check('sample trip balances', trip, { P: 16800, A: -6300, M: -3000, K: -7500 });
+    check('sample trip settle up', Money.settle(trip), [
+      { from: 'K', to: 'P', amount: 7500 },
+      { from: 'A', to: 'P', amount: 6300 },
+      { from: 'M', to: 'P', amount: 3000 }
+    ]);
+    check('payer not in the split', Money.balances(friends('ABC'), [spend(90, 'A', 'BC')]), { A: 90, B: -45, C: -45 });
+    check('nothing to settle', Money.settle({ a: 0, b: 0 }), []);
+    check('no friends', Money.settle({}), []);
+
+    // 500 random trips: totals cancel out, payments clear every balance, never more than people - 1.
+    var bad = 0;
+    for (var t = 0; t < 500; t++) {
+      var ids = 'ABCDEFGHIJKLMNO'.slice(0, 2 + Math.floor(Math.random() * 14));
+      var expenses = [];
+      for (var i = 0; i < 20; i++) {
+        var split = ids.split('').filter(function () { return Math.random() < 0.6; }).join('') || ids[0];
+        expenses.push(spend(1 + Math.floor(Math.random() * 100000), ids[Math.floor(Math.random() * ids.length)], split));
+      }
+      var balances = Money.balances(friends(ids), expenses);
+      var sum = Object.keys(balances).reduce(function (s, k) { return s + balances[k]; }, 0);
+      var payments = Money.settle(balances);
+      payments.forEach(function (p) { balances[p.from] += p.amount; balances[p.to] -= p.amount; });
+      var clear = Object.keys(balances).every(function (k) { return balances[k] === 0; });
+      if (sum !== 0 || !clear || payments.length > ids.length - 1) bad++;
+    }
+    check('500 random trips add up and settle', bad, 0);
+
+    lines.push('', failed ? failed + ' FAILED' : 'ALL PASSED');
+    document.getElementById('out').textContent = lines.join('\n');
+  </script>
+</body>
+</html>

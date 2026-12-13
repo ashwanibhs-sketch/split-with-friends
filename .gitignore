@@ -1,0 +1,5 @@
+# Personal Claude settings and anything secret stay on this computer
+.claude/
+CLAUDE.local.md
+.env
+.env.*
