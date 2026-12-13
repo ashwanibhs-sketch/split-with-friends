@@ -8,7 +8,7 @@ I'm a product manager learning to build small web apps with AI. I'm not a develo
 - Keep answers short.
 
 # Project: Split with friends
-A phone-friendly web app for a group trip: add friends and shared expenses, see balances and who pays whom. No login. Live at https://split-with-friends-henna.vercel.app (Vercel republishes on each GitHub save).
+A phone-friendly web app for a group trip: add friends and shared expenses, see balances and who pays whom. Sign-up (18+) with email and password; friends see only names. Live at https://split-with-friends-henna.vercel.app (Vercel republishes on each GitHub save).
 ## Folders
 - index.html: the front door, the page you open (top level, with CLAUDE.md and README.md)
 - css/: how it looks
@@ -20,5 +20,5 @@ A phone-friendly web app for a group trip: add friends and shared expenses, see 
 ## Rules
 - Keep it simple: plain HTML, CSS and JavaScript files that open in a browser, nothing extra to install.
 - Never put passwords or secret keys in any file.
-- Safe in the page: the Supabase address and "publishable" key, as anyone can see them and the tables are locked (only fixed requests, needing the trip code). Never the "secret" or "service_role" key: it opens everything.
+- Safe in the page: the Supabase address and "publishable" key: tables are locked, and requests need a login and group membership. Never the "secret" or "service_role" key: it opens everything.
 - Amounts are whole rupees, no paise.

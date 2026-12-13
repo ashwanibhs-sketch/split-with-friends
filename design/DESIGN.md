@@ -1,27 +1,22 @@
-# Design: Quiet Ledger
+# Design: Pop Split
 
-Calm and tidy, like a neat notebook. Written 13 December 2026 from direction 1 in directions.md (used as the default; not yet confirmed).
+Bold, playful and clear: thick outlines, solid drop shadows, big rounded shapes. Replaced "Quiet Ledger" on 13 December 2026. Inspired by reference screenshots for style only; name, layouts and artwork are our own.
 
 ## Colours
 | Colour | Code | Used for |
 |---|---|---|
-| White | #FFFFFF | Page background |
-| Off-white | #F6F6F4 | Cards |
-| Line | #E2E3DE | Card borders and dividers |
-| Ink | #16251D | Text and main buttons |
-| Grey-green | #55665C | Small supporting text |
-| Green | #22603F | "Gets back", links |
-| Rust | #9A3B1C | "Owes", errors, delete |
+| Background | #F4F5FC | Page |
+| Ink | #17161F | Text, outlines, shadows |
+| Blue / deep blue | #3446DB / #1F2FB0 | Summary cards / main buttons |
+| Pink | #FF6B9D | Invite button, highlights |
+| Lime | #D7F55B | App name badge |
+| Green / red | #12663A / #B4232C | Gets back / owes, always with words or +/− |
 
 ## Text
-Plus Jakarta Sans (the phone's own font if offline). Trip name 26px extra bold, total 36px extra bold, body 16px, small text 13 to 15px.
+Bricolage Grotesque for headings and large amounts, Plus Jakarta Sans for the rest.
 
 ## Shapes
-- Cards: 18px rounded corners, thin border.
-- Main button: full width, 60px tall, 14px corners, Ink with white text, stays at the bottom.
-- Everything tappable is at least 44px tall.
+2px ink outline; shadow 3px right, 4px down; cards 18 to 26px corners; pill buttons. Friends are coloured circles with their initial. Tap targets at least 44px.
 
-## Trip home, top to bottom
-Trip name and friend count, total spent, balances (with "Add friend"), settle up, expenses (newest 3, then "See all"), "Add expense" button.
-
-Balances always say "gets back" or "owes" in words, never colour alone.
+## Screens
+Sign up / Log in, Your groups, New group, Invite (join), Group, Add or change expense, Profile.

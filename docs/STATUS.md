@@ -1,14 +1,14 @@
 # Status, 13 December 2026
-**Works:** create a trip, share its link, add friends and expenses, change/delete expenses, balances, who pays whom. Saved online, so everyone with the link sees the same trip.
+**Works:** sign up (18+) and log in, profile, your groups, invite links, add friends and expenses, change/delete, balances, who pays whom.
 **Live link:** https://split-with-friends-henna.vercel.app
 **Code:** https://github.com/ashwanibhs-sketch/split-with-friends (public)
 
 ## Next
-1. Try it on two real phones, then with friends.
-2. Confirm the look (built in Quiet Ledger, see design/DESIGN.md).
+1. Try it on real phones with friends.
+2. Forgot password, and "delete my account".
 
 ## Open problems
-- Anyone with a trip link can change or delete its expenses; no undo.
-- Others' changes show only after reopening or refreshing.
-- Free Supabase may pause after a quiet week; restart it from their website.
-- One test run failed to add a friend once; cause unknown, not repeated since.
+- No password reset or email check; reset passwords in Supabase.
+- Anyone in a group can change or delete its expenses; no undo.
+- Test accounts (emails starting "swf.test") still need deleting in Supabase.
+- Free Supabase may pause after a quiet week.

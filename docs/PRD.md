@@ -6,7 +6,7 @@ Draft, 13 December 2026
 On a group trip, different people pay for different things. By the end, nobody is sure who owes what. Working it out from memory, chats and screenshots is slow, error-prone and awkward among friends.
 
 ## Target users
-Groups of friends or family in India, about 3 to 15 people, on a short trip, mostly using their phones. They want to settle up fairly without creating accounts.
+Groups of friends or family in India, about 3 to 15 people, on a short trip, mostly using their phones. They want to settle up fairly, with a quick sign-up (18 and above).
 
 ## User personas
 
@@ -18,12 +18,12 @@ Groups of friends or family in India, about 3 to 15 people, on a short trip, mos
 
 ## User journey
 1. **Before the trip:** Priya creates a trip and shares the link in the group chat.
-2. **Joining:** Friends open the link and names get added. No login.
+2. **Joining:** Friends open the link, sign up or log in, and join the group.
 3. **During the trip:** Whoever pays adds what it was for, who paid, the amount in ₹, and who shares it.
 4. **Checking:** Anyone can see each person's balance and the expenses behind it.
 5. **End of trip:** The group follows the "who pays whom" list and pays each other outside the app (UPI or cash).
 
-*Version 2 (online) is built: the shared link works on every phone.*
+*Version 3 adds accounts and a new design. A "group" is the app's word for a trip.*
 
 ## Key pain points
 - Expenses get forgotten if they are not noted right away.
@@ -50,14 +50,17 @@ MVP means the smallest version worth using.
 
 **Version 2 (online):** the same app, where everyone with the link sees and edits the same trip from their own phone. This is needed before a real group can rely on it.
 
-**Out of scope:** login, payments inside the app, other currencies, unequal splits, receipt photos, installable phone app.
+**Version 3 (accounts):** sign up with name, age, phone, email and password; a home screen with your groups; invite links that need an account.
+
+**Out of scope:** password reset, email verification, payments inside the app, other currencies, unequal splits, receipt photos, installable phone app.
 
 ## Features
 
 ### Must-have
 | Feature | What should happen |
 |---|---|
-| Create a trip | Enter a trip name, get a link for that trip |
+| Sign up and log in | Name, age (18+), phone, email, password; friends see only your name |
+| Create a trip | Enter a name; you are added to it and get an invite link |
 | Share the link | One tap to copy it (works on any phone) |
 | Add friends | Add by name; two friends cannot have the same name |
 | Add an expense | What for, who paid, amount in ₹, split between whom (everyone ticked by default) |
@@ -78,7 +81,7 @@ MVP means the smallest version worth using.
 ## Assumptions
 - One person can pay for others without being in the split.
 - Each expense has exactly one payer.
-- Everyone with the link is trusted: they can add, change or delete anything. Anyone the link is forwarded to can too.
-- Clearing browser data removes the "Your trips" list, not the trips; keep the link.
+- Everyone who joins with the link is trusted: they can add, change or delete expenses. A forwarded link lets others join.
+- "Your groups" follows your account to any phone.
 - The app needs internet; offline use is not planned.
 - Friends settle the money themselves; the app only does the sums.
